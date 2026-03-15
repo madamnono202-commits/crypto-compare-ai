@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Search, Bell, Menu, X, TrendingUp } from 'lucide-react';
+import { Search, Bell, Menu, X, TrendingUp, ChevronDown, Calculator, DollarSign, Shield, BookOpen, Newspaper, GraduationCap, Gift, BarChart3, Layers } from 'lucide-react';
 
 const announcements = [
   '🎁 Bybit is offering $100 for new signups · Claim Now →',
@@ -8,12 +8,30 @@ const announcements = [
   '⚡ New: AI-powered exchange recommendations — Try it free',
 ];
 
+const toolsDropdown = [
+  { label: 'Fee Calculator', href: '/tools/fee-calculator', icon: Calculator, desc: 'Compare trading fees across exchanges' },
+  { label: 'Profit Calculator', href: '/tools/profit-calculator', icon: DollarSign, desc: 'Calculate potential trading profits' },
+  { label: 'DCA Calculator', href: '/tools/dca-calculator', icon: BarChart3, desc: 'Plan dollar-cost averaging strategies' },
+  { label: 'Converter', href: '/tools/converter', icon: Layers, desc: 'Convert between 100+ cryptocurrencies' },
+];
+
+const resourcesDropdown = [
+  { label: 'Blog', href: '/blog', icon: BookOpen, desc: 'Expert articles & exchange reviews' },
+  { label: 'News', href: '/news', icon: Newspaper, desc: 'Latest crypto market updates' },
+  { label: 'Learn', href: '/learn', icon: GraduationCap, desc: 'Crypto education for all levels' },
+  { label: 'Glossary', href: '/glossary', icon: BookOpen, desc: 'Crypto terms & definitions' },
+  { label: 'Staking', href: '/staking', icon: Shield, desc: 'Compare staking rewards' },
+  { label: 'Offers', href: '/offers', icon: Gift, desc: 'Exclusive exchange bonuses' },
+];
+
 export default function CryptoHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [announcementIdx, setAnnouncementIdx] = useState(0);
   const [announcementVisible, setAnnouncementVisible] = useState(true);
   const [scrolled, setScrolled] = useState(false);
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const location = useLocation();
+  const dropdownTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -30,22 +48,47 @@ export default function CryptoHeader() {
 
   useEffect(() => {
     setMobileOpen(false);
+    setActiveDropdown(null);
   }, [location]);
+
+  const handleDropdownEnter = (name: string) => {
+    if (dropdownTimeout.current) clearTimeout(dropdownTimeout.current);
+    setActiveDropdown(name);
+  };
+
+  const handleDropdownLeave = () => {
+    dropdownTimeout.current = setTimeout(() => setActiveDropdown(null), 150);
+  };
 
   const navLinks = [
     { label: 'Compare', href: '/compare' },
     { label: 'Exchanges', href: '/exchanges' },
     { label: 'Prices', href: '/prices' },
     { label: 'Fees', href: '/fees' },
+  ];
+
+  const mobileNavLinks = [
+    { label: 'Compare', href: '/compare' },
+    { label: 'Exchanges', href: '/exchanges' },
+    { label: 'Prices', href: '/prices' },
+    { label: 'Fees', href: '/fees' },
+    { label: 'Offers', href: '/offers' },
+    { label: 'Staking', href: '/staking' },
     { label: 'Blog', href: '/blog' },
-    { label: 'Tools', href: '/tools/fee-calculator' },
+    { label: 'News', href: '/news' },
+    { label: 'Learn', href: '/learn' },
+    { label: 'Glossary', href: '/glossary' },
+    { label: 'Fee Calculator', href: '/tools/fee-calculator' },
+    { label: 'Profit Calculator', href: '/tools/profit-calculator' },
+    { label: 'DCA Calculator', href: '/tools/dca-calculator' },
+    { label: 'Converter', href: '/tools/converter' },
   ];
 
   return (
     <>
       {/* Announcement Bar */}
       {announcementVisible && (
-        <div className="bg-blue-700 text-white text-center py-2 px-4 text-xs sm:text-sm relative z-50">
+        <div className="bg-gradient-to-r from-blue-700 to-indigo-700 text-white text-center py-2 px-4 text-xs sm:text-sm relative z-50">
           <span className="transition-opacity duration-500">{announcements[announcementIdx]}</span>
           <button
             onClick={() => setAnnouncementVisible(false)}
@@ -76,7 +119,7 @@ export default function CryptoHeader() {
             </Link>
 
             {/* Desktop Nav */}
-            <nav className="hidden lg:flex items-center gap-7">
+            <nav className="hidden lg:flex items-center gap-6">
               {navLinks.map((link) => (
                 <Link
                   key={link.label}
@@ -88,6 +131,74 @@ export default function CryptoHeader() {
                   {link.label}
                 </Link>
               ))}
+
+              {/* Tools Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={() => handleDropdownEnter('tools')}
+                onMouseLeave={handleDropdownLeave}
+              >
+                <button
+                  className={`text-sm font-medium transition-colors hover:text-blue-600 flex items-center gap-1 ${
+                    location.pathname.startsWith('/tools') ? 'text-blue-600' : 'text-gray-700'
+                  }`}
+                >
+                  Tools <ChevronDown size={14} className={`transition-transform duration-200 ${activeDropdown === 'tools' ? 'rotate-180' : ''}`} />
+                </button>
+                {activeDropdown === 'tools' && (
+                  <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 w-72">
+                    <div className="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden py-2">
+                      {toolsDropdown.map((item) => (
+                        <Link
+                          key={item.label}
+                          to={item.href}
+                          className="flex items-start gap-3 px-4 py-3 hover:bg-blue-50 transition-colors"
+                        >
+                          <item.icon size={18} className="text-blue-600 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <p className="text-sm font-medium text-gray-900">{item.label}</p>
+                            <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Resources Dropdown */}
+              <div
+                className="relative"
+                onMouseEnter={() => handleDropdownEnter('resources')}
+                onMouseLeave={handleDropdownLeave}
+              >
+                <button
+                  className={`text-sm font-medium transition-colors hover:text-blue-600 flex items-center gap-1 ${
+                    ['/blog', '/news', '/learn', '/glossary', '/staking', '/offers'].some(p => location.pathname.startsWith(p)) ? 'text-blue-600' : 'text-gray-700'
+                  }`}
+                >
+                  Resources <ChevronDown size={14} className={`transition-transform duration-200 ${activeDropdown === 'resources' ? 'rotate-180' : ''}`} />
+                </button>
+                {activeDropdown === 'resources' && (
+                  <div className="absolute top-full right-0 pt-2 w-72">
+                    <div className="bg-white rounded-xl shadow-xl border border-gray-100 overflow-hidden py-2">
+                      {resourcesDropdown.map((item) => (
+                        <Link
+                          key={item.label}
+                          to={item.href}
+                          className="flex items-start gap-3 px-4 py-3 hover:bg-blue-50 transition-colors"
+                        >
+                          <item.icon size={18} className="text-blue-600 mt-0.5 flex-shrink-0" />
+                          <div>
+                            <p className="text-sm font-medium text-gray-900">{item.label}</p>
+                            <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+                          </div>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
             </nav>
 
             {/* Right */}
@@ -116,13 +227,17 @@ export default function CryptoHeader() {
 
         {/* Mobile Nav */}
         {mobileOpen && (
-          <div className="lg:hidden bg-white border-t border-gray-100 shadow-xl">
+          <div className="lg:hidden bg-white border-t border-gray-100 shadow-xl max-h-[80vh] overflow-y-auto">
             <nav className="px-4 py-6 space-y-1">
-              {navLinks.map((link) => (
+              {mobileNavLinks.map((link) => (
                 <Link
                   key={link.label}
                   to={link.href}
-                  className="block px-4 py-3 text-base font-medium text-gray-700 hover:bg-blue-50 hover:text-blue-600 rounded-lg transition-colors"
+                  className={`block px-4 py-3 text-base font-medium rounded-lg transition-colors ${
+                    location.pathname === link.href
+                      ? 'bg-blue-50 text-blue-600'
+                      : 'text-gray-700 hover:bg-blue-50 hover:text-blue-600'
+                  }`}
                 >
                   {link.label}
                 </Link>

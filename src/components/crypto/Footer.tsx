@@ -25,7 +25,7 @@ export default function CryptoFooter() {
 
       {/* Main Footer */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-1">
             <Link to="/" className="flex items-center gap-2 mb-4">
               <TrendingUp className="w-6 h-6 text-blue-400" />
@@ -60,8 +60,19 @@ export default function CryptoFooter() {
               <li><Link to="/blog" className="hover:text-blue-400 transition-colors">Blog</Link></li>
               <li><Link to="/learn" className="hover:text-blue-400 transition-colors">Learn</Link></li>
               <li><Link to="/glossary" className="hover:text-blue-400 transition-colors">Glossary</Link></li>
-              <li><Link to="/tools/fee-calculator" className="hover:text-blue-400 transition-colors">Tools</Link></li>
               <li><Link to="/news" className="hover:text-blue-400 transition-colors">News</Link></li>
+              <li><Link to="/staking" className="hover:text-blue-400 transition-colors">Staking</Link></li>
+              <li><Link to="/offers" className="hover:text-blue-400 transition-colors">Offers</Link></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-white font-semibold mb-4">Tools</h4>
+            <ul className="space-y-2 text-sm">
+              <li><Link to="/tools/fee-calculator" className="hover:text-blue-400 transition-colors">Fee Calculator</Link></li>
+              <li><Link to="/tools/profit-calculator" className="hover:text-blue-400 transition-colors">Profit Calculator</Link></li>
+              <li><Link to="/tools/dca-calculator" className="hover:text-blue-400 transition-colors">DCA Calculator</Link></li>
+              <li><Link to="/tools/converter" className="hover:text-blue-400 transition-colors">Converter</Link></li>
             </ul>
           </div>
 
